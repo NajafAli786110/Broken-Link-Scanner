@@ -1,0 +1,17 @@
+{
+    "name": "enginewp/broken-link-scanner",
+    "description": "Finds broken links in your posts.",
+    "autoload": {
+        "psr-4": {
+            "EngineWP\\BrokenLinkScanner\\": "src/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    },
+    "require-dev": {
+        "wp-coding-standards/wpcs": "^3.0"
+    }
+}
