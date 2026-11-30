@@ -10,7 +10,31 @@
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
-	exit();
+	exit;
 }
 
+const BROKEN_LINKS_DB_VERSION = '0.1.0';
+define( 'BROKEN_LINK_SCANNER_MAIN', __FILE__ );
+
 require_once __DIR__ . '/vendor/autoload.php';
+
+use EngineWP\BrokenLinkScanner\Register\Menu_Register;
+use EngineWP\BrokenLinkScanner\Database\LinksTable;
+
+$menu_register = new Menu_Register();
+$links_table   = new LinksTable();
+
+add_action( 'admin_menu', array( $menu_register, 'register_menu' ) );
+
+
+register_activation_hook( BROKEN_LINK_SCANNER_MAIN, array( $links_table, 'create_table' ) );
+
+add_action(
+	'plugins_loaded',
+	function () use ( $links_table ) {
+		if ( BROKEN_LINKS_DB_VERSION !== get_option( 'broken_links_db_version' ) ) {
+			$links_table->create_table();
+			update_option( 'broken_links_db_version', BROKEN_LINKS_DB_VERSION );
+		}
+	}
+);
