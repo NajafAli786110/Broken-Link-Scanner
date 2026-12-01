@@ -41,6 +41,36 @@ class LinksTable {
 	}
 
 	/**
+	 * Inserts a link's check result, or updates it if the post already has this URL.
+	 *
+	 * Relies on the UNIQUE (post_id, url) key, so no separate "does it exist" query is needed.
+	 *
+	 * @param int    $post_id Post the link was found in.
+	 * @param string $url     Absolute URL.
+	 * @param int    $code    HTTP status code, 0 if unreachable.
+	 * @return void
+	 */
+	public function save_result( int $post_id, string $url, int $code ) {
+		global $wpdb;
+
+		$time = current_time( 'mysql' );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table write; nothing to cache.
+		$wpdb->query(
+			$wpdb->prepare(
+				'INSERT INTO %i ( post_id, url, status_code, last_checked ) VALUES ( %d, %s, %d, %s ) ON DUPLICATE KEY UPDATE status_code = %d, last_checked = %s',
+				$this->table_name(),
+				$post_id,
+				$url,
+				$code,
+				$time,
+				$code,
+				$time
+			)
+		);
+	}
+
+	/**
 	 * Full table name with the site's prefix.
 	 *
 	 * @return string
