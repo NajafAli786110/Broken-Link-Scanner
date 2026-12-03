@@ -71,6 +71,30 @@ class LinksTable {
 	}
 
 	/**
+	 * Saves a found link as unchecked.
+	 *
+	 * New link: inserted with last_checked NULL. Link already stored for this
+	 * post: last_checked is reset to NULL so a new scan checks it again.
+	 *
+	 * @param int    $post_id Post the link was found in.
+	 * @param string $url     Absolute URL.
+	 * @return void
+	 */
+	public function add_link( int $post_id, string $url ) {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table write; nothing to cache.
+		$wpdb->query(
+			$wpdb->prepare(
+				'INSERT INTO %i ( post_id, url ) VALUES ( %d, %s ) ON DUPLICATE KEY UPDATE last_checked = NULL',
+				$this->table_name(),
+				$post_id,
+				$url
+			)
+		);
+	}
+
+	/**
 	 * Full table name with the site's prefix.
 	 *
 	 * @return string
