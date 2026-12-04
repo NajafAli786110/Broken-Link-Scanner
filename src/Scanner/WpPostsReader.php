@@ -65,5 +65,13 @@ class WpPostsReader {
 
 			$offset += $limit;
 		}
+
+		if ( ! as_has_scheduled_action( 'bls_check_batch' ) ) {
+			as_enqueue_async_action(
+				'bls_check_batch',
+				array(),
+				'broken-link-scanner'
+			);
+		}
 	}
 }

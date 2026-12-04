@@ -17,9 +17,11 @@ const BROKEN_LINKS_DB_VERSION = '0.1.0';
 define( 'BROKEN_LINK_SCANNER_MAIN', __FILE__ );
 
 require_once __DIR__ . '/vendor/autoload.php';
+require_once __DIR__ . '/vendor/woocommerce/action-scheduler/action-scheduler.php';
 
 use EngineWP\BrokenLinkScanner\Register\Menu_Register;
 use EngineWP\BrokenLinkScanner\Database\LinksTable;
+use EngineWP\BrokenLinkScanner\Background\ScanWorker;
 
 $menu_register = new Menu_Register();
 $links_table   = new LinksTable();
@@ -37,4 +39,10 @@ add_action(
 			update_option( 'broken_links_db_version', BROKEN_LINKS_DB_VERSION );
 		}
 	}
+);
+
+$batch_scanner = new ScanWorker();
+add_action(
+	'bls_check_batch',
+	array( $batch_scanner, 'process_batch' )
 );

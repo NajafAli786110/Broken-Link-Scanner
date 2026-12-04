@@ -95,6 +95,26 @@ class LinksTable {
 	}
 
 	/**
+	 * Returns links that have not been checked yet (last_checked NULL).
+	 *
+	 * @param int $limit Maximum rows to return.
+	 * @return array[] Rows with post_id and url keys.
+	 */
+	public function get_unchecked_links( int $limit = 20 ): array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table read; nothing to cache.
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT post_id, url FROM %i WHERE last_checked IS NULL LIMIT %d',
+				$this->table_name(),
+				$limit
+			),
+			ARRAY_A
+		);
+	}
+
+	/**
 	 * Full table name with the site's prefix.
 	 *
 	 * @return string
