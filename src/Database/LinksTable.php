@@ -115,6 +115,81 @@ class LinksTable {
 	}
 
 	/**
+	 * Returns one post's links, each with a flag: live, broken or unchecked.
+	 *
+	 * @param int $post_id Post ID.
+	 * @return array[] Rows with url, status_code, last_checked and flag keys.
+	 */
+	public function get_links_by_post_id( int $post_id ): array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table read; nothing to cache.
+		$result = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT url, status_code, last_checked FROM %i WHERE post_id = %d',
+				$this->table_name(),
+				$post_id
+			),
+			ARRAY_A
+		);
+
+		foreach ( $result as &$row ) {
+			if ( null === $row['last_checked'] ) {
+				$row['flag'] = 'unchecked';
+			} elseif ( $this->check_status_code( (int) $row['status_code'] ) ) {
+					$row['flag'] = 'live';
+			} else {
+				$row['flag'] = 'broken';
+			}
+		}
+		unset( $row );
+
+		return $result;
+	}
+
+	/**
+	 * Returns one page of posts that have links, with total and broken counts.
+	 *
+	 * The broken count uses the same rule as check_status_code(): checked
+	 * links outside 200-399. Unchecked links are never counted as broken.
+	 *
+	 * @param int $limit  Posts per page.
+	 * @param int $offset Rows to skip.
+	 * @return array[] Rows with post_id, post_title, total_links and broken_links keys.
+	 */
+	public function get_all_posts( int $limit = 20, int $offset = 0 ): array {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table read; nothing to cache.
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT
+					m.post_id,
+					p.post_title,
+					COUNT(*) AS total_links,
+					COUNT(
+					CASE WHEN m.last_checked IS NOT NULL 
+					AND (m.status_code < 200 OR m.status_code >= 400) 
+					THEN 1 END ) AS broken_links
+				FROM %i m
+				JOIN {$wpdb->posts} p ON m.post_id = p.ID
+				WHERE
+					p.post_status = 'publish'
+					AND p.post_type IN ('post', 'page')
+				GROUP BY
+					p.ID
+				ORDER BY
+					broken_links DESC
+				LIMIT %d OFFSET %d",
+				$this->table_name(),
+				$limit,
+				$offset
+			),
+			ARRAY_A
+		);
+	}
+
+	/**
 	 * Full table name with the site's prefix.
 	 *
 	 * @return string
@@ -122,5 +197,17 @@ class LinksTable {
 	public function table_name() {
 		global $wpdb;
 		return $wpdb->prefix . 'bls_links';
+	}
+
+	/**
+	 * Whether a status code means the link works (200-399).
+	 *
+	 * Keep in sync with the broken_links condition in get_all_posts().
+	 *
+	 * @param int $code HTTP status code.
+	 * @return bool
+	 */
+	private function check_status_code( int $code ): bool {
+		return $code >= 200 && $code < 400;
 	}
 }

@@ -13,15 +13,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const BROKEN_LINKS_DB_VERSION = '0.1.0';
-define( 'BROKEN_LINK_SCANNER_MAIN', __FILE__ );
+	const BROKEN_LINKS_DB_VERSION = '0.1.0';
+	define( 'BROKEN_LINK_SCANNER_MAIN', __FILE__ );
 
-require_once __DIR__ . '/vendor/autoload.php';
-require_once __DIR__ . '/vendor/woocommerce/action-scheduler/action-scheduler.php';
+	require_once __DIR__ . '/vendor/autoload.php';
+	require_once __DIR__ . '/vendor/woocommerce/action-scheduler/action-scheduler.php';
 
 use EngineWP\BrokenLinkScanner\Register\Menu_Register;
 use EngineWP\BrokenLinkScanner\Database\LinksTable;
 use EngineWP\BrokenLinkScanner\Background\ScanWorker;
+use EngineWP\BrokenLinkScanner\Rest\RegisterRoutes;
 
 $menu_register = new Menu_Register();
 $links_table   = new LinksTable();
@@ -45,4 +46,10 @@ $batch_scanner = new ScanWorker();
 add_action(
 	'bls_check_batch',
 	array( $batch_scanner, 'process_batch' )
+);
+
+$register_rest_api = new RegisterRoutes();
+add_action(
+	'rest_api_init',
+	array( $register_rest_api, 'register_routes' )
 );
