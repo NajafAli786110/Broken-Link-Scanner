@@ -84,6 +84,7 @@ class PostController {
 			return $this->rest_response(
 				array(
 					'message' => 'Scan is already in progress.',
+					'code'    => 'already',
 				),
 				200
 			);
@@ -95,6 +96,7 @@ class PostController {
 		return $this->rest_response(
 			array(
 				'message' => 'Scan has been initiated.',
+				'code'    => 'started',
 			),
 			200
 		);

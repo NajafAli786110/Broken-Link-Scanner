@@ -53,3 +53,12 @@ add_action(
 	'rest_api_init',
 	array( $register_rest_api, 'register_routes' )
 );
+
+$js_build_details = require_once __DIR__ . '/build/main.asset.php';
+
+add_action(
+	'toplevel_page_enginewp-broken-link-scanner',
+	function () use ( $js_build_details ) {
+		wp_enqueue_script( 'bls-main-script', plugin_dir_url( BROKEN_LINK_SCANNER_MAIN ) . 'build/main.js', $js_build_details['dependencies'], $js_build_details['version'], true );
+	}
+);

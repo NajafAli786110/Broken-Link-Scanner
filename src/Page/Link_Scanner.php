@@ -19,10 +19,16 @@ class Link_Scanner {
 	 */
 	public function render_page() {
 		?>
+
+
 		<div class="wrap">
-			<h1>Hello</h1>
-			<p>By!!!!!!!!!!</p>
+			<h1>Broken Link Scanner</h1>
+			<p>Monitor broken links across your website.</p>
+
+			<div id="inner-wrapper"></div>
 		</div>
+
+
 		<?php
 	}
 }
