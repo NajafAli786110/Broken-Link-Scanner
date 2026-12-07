@@ -1,19 +1,19 @@
 const TopStatsGrid = (props) => {
     return (
-        <div style={{ display: 'flex', gap: '20px', margin: '20px 0' }}>
-            <div className="card">
-                <h2>{props.postStats.totalPosts}</h2>
-                <p>Total Posts</p>
+        <div className="bls-stats">
+            <div className="bls-stat">
+                <p className="bls-stat__value">{props.postStats.totalPosts}</p>
+                <p className="bls-stat__label">Total Posts</p>
             </div>
 
-            <div className="card">
-                <h2>{props.postStats.totalLinks}</h2>
-                <p>Total Links on this page</p>
+            <div className="bls-stat">
+                <p className="bls-stat__value">{props.postStats.totalLinks}</p>
+                <p className="bls-stat__label">Total Links on this page</p>
             </div>
 
-            <div className="card">
-                <h2>{props.postStats.brokenLinks}</h2>
-                <p>Broken Links on this page</p>
+            <div className="bls-stat bls-stat--broken">
+                <p className="bls-stat__value">{props.postStats.brokenLinks}</p>
+                <p className="bls-stat__label">Broken Links on this page</p>
             </div>
         </div>
     )

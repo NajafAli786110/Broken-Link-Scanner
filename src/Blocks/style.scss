@@ -1,0 +1,215 @@
+// WP admin palette, so the dashboard looks native.
+$bls-border: #c3c4c7;
+$bls-muted: #646970;
+$bls-text: #1d2327;
+$bls-blue: #2271b1;
+$bls-red: #d63638;
+$bls-green: #00a32a;
+$bls-amber: #dba617;
+$bls-radius: 4px;
+
+@mixin bls-badge($color) {
+	color: $color;
+	background: rgba($color, 0.1);
+	border: 1px solid rgba($color, 0.35);
+}
+
+#main-content {
+	max-width: 1200px;
+}
+
+// Stats cards.
+.bls-stats {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 16px;
+	margin: 20px 0;
+
+	@media (max-width: 782px) {
+		grid-template-columns: 1fr;
+	}
+}
+
+.bls-stat {
+	background: #fff;
+	border: 1px solid $bls-border;
+	border-left: 4px solid $bls-blue;
+	border-radius: $bls-radius;
+	padding: 16px 20px;
+
+	&__value {
+		margin: 0;
+		font-size: 28px;
+		font-weight: 600;
+		line-height: 1.2;
+		color: $bls-text;
+	}
+
+	&__label {
+		margin: 4px 0 0;
+		color: $bls-muted;
+	}
+
+	&--broken {
+		border-left-color: $bls-red;
+
+		.bls-stat__value {
+			color: $bls-red;
+		}
+	}
+}
+
+// Heading row with the scan button.
+.bls-toolbar {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 12px;
+	margin: 20px 0 12px;
+
+	h2 {
+		margin: 0;
+	}
+}
+
+// Posts table.
+.bls-posts-table {
+	.column-id {
+		width: 80px;
+	}
+
+	.column-count {
+		width: 110px;
+	}
+
+	.column-action {
+		width: 130px;
+		text-align: right;
+	}
+
+	td {
+		vertical-align: middle;
+	}
+}
+
+.bls-count--broken {
+	color: $bls-red;
+	font-weight: 600;
+}
+
+.bls-empty td {
+	padding: 24px;
+	text-align: center;
+	color: $bls-muted;
+}
+
+.bls-pagination {
+	margin-top: 8px;
+
+	.pagination-links .button {
+		margin: 0 2px;
+	}
+
+	.paging-input {
+		margin: 0 6px;
+	}
+}
+
+// Links modal.
+.bls-modal-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 100000; // above the admin bar
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 20px;
+	background: rgba(0, 0, 0, 0.5);
+}
+
+.bls-modal {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	max-width: 900px;
+	max-height: 85vh;
+	background: #fff;
+	border-radius: $bls-radius;
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+
+	&__header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 14px 20px;
+		border-bottom: 1px solid $bls-border;
+
+		h2 {
+			margin: 0;
+		}
+	}
+
+	&__close {
+		padding: 0 6px;
+		font-size: 26px;
+		line-height: 1;
+		color: $bls-muted;
+		background: none;
+		border: 0;
+		cursor: pointer;
+
+		&:hover,
+		&:focus {
+			color: $bls-red;
+		}
+	}
+
+	&__body {
+		padding: 16px 20px 20px;
+		overflow-y: auto; // long link lists scroll inside the modal
+	}
+
+	.column-url {
+		word-break: break-all; // long URLs must not stretch the table
+	}
+
+	.column-status {
+		width: 70px;
+	}
+
+	.column-flag {
+		width: 100px;
+	}
+
+	.column-date {
+		width: 160px;
+	}
+}
+
+.bls-flag {
+	display: inline-block;
+	padding: 1px 8px;
+	border-radius: 10px;
+	font-size: 12px;
+	text-transform: capitalize;
+
+	&--live {
+		@include bls-badge($bls-green);
+	}
+
+	&--broken {
+		@include bls-badge($bls-red);
+	}
+
+	&--unchecked {
+		@include bls-badge($bls-amber);
+	}
+}
+
+.bls-flag-broken td {
+	color: $bls-red;
+}
+
+.bls-error {
+	color: $bls-red;
+}

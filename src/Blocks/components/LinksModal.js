@@ -40,16 +40,16 @@ const LinksModal = ({ postId, onClose }) => {
     }, [onClose]);
 
     return (
-        <div className="modal-overlay" onClick={onClose}>
-            <div className="modal" onClick={(e) => e.stopPropagation()}>
-                <div className="modal-header">
+        <div className="bls-modal-overlay" onClick={onClose}>
+            <div className="bls-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+                <div className="bls-modal__header">
                     <h2>Links in post #{postId}</h2>
-                    <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
+                    <button type="button" className="bls-modal__close" onClick={onClose} aria-label="Close">
                         &times;
                     </button>
                 </div>
 
-                <div className="modal-body">
+                <div className="bls-modal__body">
                     {isLoading && <p>Loading…</p>}
 
                     {!isLoading && error && <p className="bls-error">Could not load links: {error}</p>}
@@ -60,18 +60,20 @@ const LinksModal = ({ postId, onClose }) => {
                         <table className="widefat striped">
                             <thead>
                                 <tr>
-                                    <th>URL</th>
-                                    <th>Status</th>
-                                    <th>Flag</th>
-                                    <th>Last Checked</th>
+                                    <th className="column-url">URL</th>
+                                    <th className="column-status">Status</th>
+                                    <th className="column-flag">Flag</th>
+                                    <th className="column-date">Last Checked</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {links.map((link) => (
                                     <tr key={link.url} className={`bls-flag-${link.flag}`}>
-                                        <td>{link.url}</td>
+                                        <td className="column-url">{link.url}</td>
                                         <td>{link.status_code}</td>
-                                        <td>{link.flag}</td>
+                                        <td>
+                                            <span className={`bls-flag bls-flag--${link.flag}`}>{link.flag}</span>
+                                        </td>
                                         <td>{link.last_checked ?? '—'}</td>
                                     </tr>
                                 ))}

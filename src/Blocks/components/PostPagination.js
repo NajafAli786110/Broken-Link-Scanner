@@ -5,7 +5,7 @@ const PostPagination = ({ postCount, currPage, changeCurrPage, isLoading }) => {
     }
 
     return (
-        <div className="tablenav bottom">
+        <div className="tablenav bottom bls-pagination">
             <div className="tablenav-pages">
                 <span className="displaying-num">{postCount.noOfPosts} items</span>
 

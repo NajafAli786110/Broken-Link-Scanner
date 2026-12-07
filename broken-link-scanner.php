@@ -63,6 +63,7 @@ if ( file_exists( $js_asset_file ) ) {
 		'toplevel_page_enginewp-broken-link-scanner',
 		function () use ( $js_build_details ) {
 			wp_enqueue_script( 'bls-main-script', plugin_dir_url( BROKEN_LINK_SCANNER_MAIN ) . 'build/main.js', $js_build_details['dependencies'], $js_build_details['version'], true );
+			wp_enqueue_style( 'bls-main-style', plugin_dir_url( BROKEN_LINK_SCANNER_MAIN ) . 'build/style-main.css', array(), $js_build_details['version'] );
 		}
 	);
 }

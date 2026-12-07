@@ -70,7 +70,7 @@ const App = () => {
             <TopStatsGrid postStats={stats} />
             <hr />
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '20px 0' }}>
+            <div className="bls-toolbar">
                 <h2>Scanned Posts</h2>
                 <button type="button" className="button button-primary" onClick={startScan} disabled={isScanning}>
                     {isScanning ? 'Scanning…' : 'Scan All Posts'}
