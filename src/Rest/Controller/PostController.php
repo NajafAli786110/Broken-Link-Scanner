@@ -31,10 +31,15 @@ class PostController {
 
 		$link_table = new LinksTable();
 
-		$posts = $link_table->get_all_posts( $per_page, $offset );
+		$posts      = $link_table->get_all_posts( $per_page, $offset );
+		$no_of_post = $link_table->count_posts();
+
+		$total_pages = ceil( $no_of_post / $per_page );
 		return $this->rest_response(
 			array(
-				'posts' => $posts,
+				'posts'       => $posts,
+				'total_pages' => (int) $total_pages,
+				'no_of_posts' => $no_of_post,
 			),
 			200
 		);

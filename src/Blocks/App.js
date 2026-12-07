@@ -1,52 +1,61 @@
 import { useEffect, useState } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
-import { PostsTable, TopStatsGrid, LinksModal } from './components';
+import { PostsTable, TopStatsGrid, LinksModal, PostPagination } from './components';
 
 const App = () => {
-    // ── STATE: sirf woh cheezein jo BADALTI hain aur kisi aur se nikal nahi sakti ──
-    const [posts, setPosts] = useState([]);                     // table ki rows
-    const [notice, setNotice] = useState(null);                 // scan ka jawab (null = kuch nahi)
-    const [isScanning, setIsScanning] = useState(false);        // button disable switch
-    const [selectedPostId, setSelectedPostId] = useState(null); // null = popup band
+    const [posts, setPosts] = useState([]);
+    const [postCount, setPostCount] = useState({
+        totalPages: 0,
+        noOfPosts: 0,
+    });
+    const [notice, setNotice] = useState(null);
+    const [isScanning, setIsScanning] = useState(false);
+    const [selectedPostId, setSelectedPostId] = useState(null);
+    const [currPage, setCurrPage] = useState(1);
+    const [isLoading, setIsLoading] = useState(false);
 
-    // ── DERIVED: posts se nikalta hai, isliye state NAHI (note 244) ──
-    // Edge case: API numbers ko string bhejti hai ("21"), isliye Number().
     const stats = {
-        totalPosts: posts.length,
+        totalPosts: postCount.noOfPosts,
         totalLinks: posts.reduce((sum, p) => sum + Number(p.total_links), 0),
         brokenLinks: posts.reduce((sum, p) => sum + Number(p.broken_links), 0),
     };
 
-    // ── Page khulte hi EK BAAR posts lao ──
     useEffect(() => {
+        let ignore = false;
+        setIsLoading(true);
         const loadPosts = async () => {
             try {
-                const res = await apiFetch({ path: 'bls/v1/posts' });
-                // Edge case: API ne posts na bheje to undefined state mein na jaye (note 260)
+                const res = await apiFetch({ path: `bls/v1/posts?page=${currPage}` });
+                if (ignore) return;
                 setPosts(Array.isArray(res.posts) ? res.posts : []);
+                setPostCount({ 'totalPages': res?.total_pages, 'noOfPosts': res?.no_of_posts });
             } catch (error) {
+                if (ignore) return;
                 setNotice({ code: 'error', message: error.message });
+            } finally {
+                if( !ignore ) setIsLoading(false);
             }
         };
         loadPosts();
-    }, []); // [] = sirf pehli render par
 
-    // ── Scan button ──
+        return () => {
+            ignore = true;
+        }
+    }, [currPage]);
+
     const startScan = async () => {
-        setIsScanning(true);                 // request se PEHLE: ON
+        setIsScanning(true);
         try {
             const res = await apiFetch({ method: 'POST', path: 'bls/v1/scan' });
-            setNotice(res);                  // { code: 'started' | 'already', message }
+            setNotice(res);
         } catch (error) {
-            // Edge case: 401, 500, network down — sab yahan. code khud 'error' set karo.
             setNotice({ code: 'error', message: error.message });
         } finally {
-            setIsScanning(false);            // hamesha: OFF
+            setIsScanning(false);
         }
     };
 
-    // ── Notice ka rang: code se, text se NAHI (note 253) ──
-    let noticeClass = 'notice-error';        // default = error (jo pehchana nahi, woh galti hai)
+    let noticeClass = 'notice-error';
     if (notice?.code === 'started') noticeClass = 'notice-success';
     if (notice?.code === 'already') noticeClass = 'notice-warning';
 
@@ -68,10 +77,12 @@ const App = () => {
                 </button>
             </div>
 
-            {/* Table sirf batata hai "yeh post chuni" — fetch nahi karta */}
             <PostsTable posts={posts} onView={setSelectedPostId} />
 
-            {/* Popup sirf tab BANTA hai jab post chuni ho. Band = component mita, state khud saaf (note 267) */}
+            {
+                postCount.totalPages > 1 && <PostPagination postCount={postCount} currPage={currPage} changeCurrPage={setCurrPage} isLoading={isLoading} />
+            }
+
             {selectedPostId !== null && (
                 <LinksModal
                     postId={selectedPostId}

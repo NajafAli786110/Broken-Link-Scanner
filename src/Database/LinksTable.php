@@ -190,6 +190,31 @@ class LinksTable {
 	}
 
 	/**
+	 * Counts published posts and pages that have at least one stored link.
+	 *
+	 * Used by the REST controller to work out the number of pages.
+	 *
+	 * @return int
+	 */
+	public function count_posts(): int {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table read; nothing to cache.
+		return (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(DISTINCT m.post_id) AS no_of_posts 
+				FROM %i m 
+				JOIN %i p ON m.post_id = p.ID
+				WHERE
+					p.post_status = 'publish'
+					AND p.post_type IN ('post', 'page')",
+				$this->table_name(),
+				$wpdb->posts
+			)
+		);
+	}
+
+	/**
 	 * Full table name with the site's prefix.
 	 *
 	 * @return string

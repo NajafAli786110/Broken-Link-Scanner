@@ -8,12 +8,12 @@ const TopStatsGrid = (props) => {
 
             <div className="card">
                 <h2>{props.postStats.totalLinks}</h2>
-                <p>Total Links</p>
+                <p>Total Links on this page</p>
             </div>
 
             <div className="card">
                 <h2>{props.postStats.brokenLinks}</h2>
-                <p>Broken Links</p>
+                <p>Broken Links on this page</p>
             </div>
         </div>
     )

@@ -1,6 +1,4 @@
-// Table ka kaam: rows dikhana + "yeh post chuni" upar batana.
-// Na state, na fetch. Isko "presentational" (sirf dikhane wala) component kehte hain.
-const PostsTable = ({ posts, onView }) => {   // props ko seedha khol liya (destructuring)
+const PostsTable = ({ posts, onView }) => {
     return (
         <>
             <table className="wp-list-table widefat fixed striped">
@@ -15,7 +13,6 @@ const PostsTable = ({ posts, onView }) => {   // props ko seedha khol liya (dest
                 </thead>
 
                 <tbody>
-                    {/* Edge case: 0 posts → khaali table ki jagah ek saaf message */}
                     {posts.length === 0 && (
                         <tr>
                             <td colSpan="5">No posts with links yet. Run a scan.</td>
@@ -29,7 +26,6 @@ const PostsTable = ({ posts, onView }) => {   // props ko seedha khol liya (dest
                             <td>{post.total_links}</td>
                             <td>{post.broken_links}</td>
                             <td>
-                                {/* type="button": form ke andar kabhi submit na kar de */}
                                 <button
                                     type="button"
                                     className="button"
@@ -42,8 +38,6 @@ const PostsTable = ({ posts, onView }) => {   // props ko seedha khol liya (dest
                     ))}
                 </tbody>
             </table>
-
-            {/* Pagination: aglay task mein. Abhi jaisa tha waisa rehne do. */}
         </>
     );
 };
